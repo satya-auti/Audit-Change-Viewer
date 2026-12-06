@@ -1,0 +1,118 @@
+
+<div
+  class="acv-container"
+  [ngStyle]="getThemeStyles()"
+  [class.acv-dark]="resolvedConfig().theme?.mode === 'dark'"
+  [class.acv-stacked]="resolvedConfig().display?.layout === 'stacked'">
+
+  @if (resolvedConfig().display?.showHeader !== false) {
+    <div class="acv-header">
+
+      <div class="acv-header-title">
+        <h3>
+          {{ resolvedConfig().display?.title }}
+        </h3>
+
+        @if (resolvedConfig().display?.showFieldCount) {
+          <span class="acv-total">
+            {{ changes().length }} fields
+          </span>
+        }
+      </div>
+
+      <div class="acv-summary">
+
+        @if (modifiedCount() > 0) {
+          <span class="acv-summary-item modified">
+            {{ modifiedCount() }} Modified
+          </span>
+        }
+
+        @if (addedCount() > 0) {
+          <span class="acv-summary-item added">
+            {{ addedCount() }} Added
+          </span>
+        }
+
+        @if (removedCount() > 0) {
+          <span class="acv-summary-item removed">
+            {{ removedCount() }} Removed
+          </span>
+        }
+
+      </div>
+
+    </div>
+  }
+
+  @if (changes().length === 0) {
+
+    <div class="acv-empty">
+      No changes found.
+    </div>
+
+  } @else {
+
+    <div class="acv-table">
+
+      @for (item of changes(); track item.field) {
+
+        <div class="acv-row">
+
+          @if (resolvedConfig().display?.showFieldNames !== false) {
+            <div class="acv-field">
+              {{ item.label }}
+            </div>
+          }
+
+          <div class="acv-values">
+
+            <div class="acv-value-box previous">
+
+              <span class="acv-value-heading">
+                {{ resolvedConfig().display?.oldValueTitle }}
+              </span>
+
+              <span class="acv-value">
+                {{ displayValue(item.oldValue, item.field) }}
+              </span>
+
+            </div>
+
+            <div class="acv-value-box updated">
+
+              <span class="acv-value-heading">
+                {{ resolvedConfig().display?.newValueTitle }}
+              </span>
+
+              <span class="acv-value">
+                {{ displayValue(item.newValue, item.field) }}
+              </span>
+
+            </div>
+
+          </div>
+
+          @if (resolvedConfig().display?.showStatus !== false) {
+
+            <div class="acv-status">
+              <span
+                class="acv-badge"
+                [class]="getStatusClass(item.status)">
+
+                {{ getStatusLabel(item.status) }}
+
+              </span>
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>
