@@ -7,6 +7,9 @@
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "ngx-audit-change-viewer": ["./dist/ngx-audit-change-viewer"]
+    },
     "skipLibCheck": true,
     "isolatedModules": true,
     "experimentalDecorators": true,
@@ -19,5 +22,13 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true
   },
-  "files": []
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/ngx-audit-change-viewer/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ngx-audit-change-viewer/tsconfig.spec.json"
+    }
+  ]
 }
