@@ -29,6 +29,12 @@
     },
     {
       "path": "./projects/ngx-audit-change-viewer/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/audit-viewer-demo-app/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/audit-viewer-demo-app/tsconfig.spec.json"
     }
   ]
 }
