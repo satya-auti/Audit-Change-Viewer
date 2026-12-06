@@ -65,7 +65,7 @@ export class MaskingService {
     const character = config?.maskCharacter ?? '*';
 
     if (config?.strategy === 'custom') {
-      return text;
+      return character.repeat(text.length);
     }
 
     if (config?.strategy === 'full') {
