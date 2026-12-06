@@ -53,7 +53,9 @@ export class App {
       country: 'India'
     },
 
-    isActive: true
+    isActive: true,
+
+    customerSince: '2020-01-15'
 
   };
 
@@ -75,7 +77,9 @@ export class App {
 
     isActive: true,
 
-    customerType: 'Premium'
+    customerType: 'Premium',
+
+    // customerSince: '2020-01-15'
 
   };
 
@@ -92,11 +96,11 @@ export class App {
 
       useDefaultSensitiveFields: true,
 
-      maskCharacter: '#',
+      maskCharacter: '*',
 
       strategy: 'partial',
 
-      visibleStartCharacters: 0,
+      visibleStartCharacters: 2,
 
       visibleEndCharacters: 4,
 
@@ -126,7 +130,9 @@ export class App {
 
         isActive: 'Account Status',
 
-        customerType: 'Customer Type'
+        customerType: 'Customer Type',
+
+        customerSince: 'Customer Since'
 
       }
 
@@ -192,7 +198,9 @@ export class App {
       location: 'Pune'
     },
 
-    designation: 'Software Developer'
+    designation: 'Software Developer',
+
+    joiningDate: '2020-01-15',
 
   };
 
