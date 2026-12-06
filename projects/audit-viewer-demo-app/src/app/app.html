@@ -1,0 +1,85 @@
+
+<div class="demo-container">
+
+  <header class="demo-header">
+
+    <div>
+      <h1>Audit Change Viewer</h1>
+
+      <p>
+        Reusable Angular library demonstration
+      </p>
+    </div>
+
+    <span class="version-badge">
+      Angular Library Demo
+    </span>
+
+  </header>
+
+
+  <!-- CUSTOMER DEMO -->
+
+  <section class="demo-section">
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Customer Comparison</h2>
+
+        <p>
+          Demonstrating partial masking and light theme.
+        </p>
+      </div>
+
+      <span class="entity-badge customer">
+        Customer
+      </span>
+
+    </div>
+
+    <acv-audit-viewer
+      [previousData]="oldCustomer"
+      [currentData]="newCustomer"
+      [config]="customerConfig">
+    </acv-audit-viewer>
+
+  </section>
+
+
+  <!-- EMPLOYEE DEMO -->
+
+  <section class="demo-section">
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Employee Comparison</h2>
+
+        <p>
+          Demonstrating full masking and dark theme.
+        </p>
+      </div>
+
+      <span class="entity-badge employee">
+        Employee
+      </span>
+
+    </div>
+
+    <acv-audit-viewer
+      [previousData]="oldEmployee"
+      [currentData]="newEmployee"
+      [config]="employeeConfig">
+    </acv-audit-viewer>
+
+  </section>
+
+
+  <footer class="demo-footer">
+
+    Audit Change Viewer - Angular Reusable Library
+
+  </footer>
+
+</div>
