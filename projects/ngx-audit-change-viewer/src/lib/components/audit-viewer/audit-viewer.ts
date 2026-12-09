@@ -14,7 +14,8 @@ import {
   Component,
   computed,
   inject,
-  input
+  input,
+  signal
 } from '@angular/core';
 
 import { NgStyle } from '@angular/common';
@@ -107,6 +108,23 @@ export class AuditViewerComponent {
     ).length
   );
 
+  searchQuery = signal('');
+  statusFilter = signal<AuditChange['status'] | 'all'>('all');
+
+  filteredChanges = computed(() => {
+    const query = this.searchQuery().trim().toLocaleLowerCase();
+    const status = this.statusFilter();
+
+    return this.changes().filter(item => {
+      const matchesStatus = status === 'all' || item.status === status;
+      const matchesQuery = !query ||
+        item.field.toLocaleLowerCase().includes(query) ||
+        item.label.toLocaleLowerCase().includes(query);
+
+      return matchesStatus && matchesQuery;
+    });
+  });
+
   displayValue(
     value: unknown,
     field: string
@@ -165,6 +183,58 @@ export class AuditViewerComponent {
       '--acv-font-family': config.theme?.fontFamily ?? 'inherit',
       '--acv-row-spacing': config.theme?.rowSpacing ?? '12px'
     };
+  }
+
+  setSearch(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  setStatus(status: string): void {
+    if (status === 'all' ||
+      status === 'added' ||
+      status === 'removed' ||
+      status === 'modified' ||
+      status === 'unchanged') {
+      this.statusFilter.set(status);
+    }
+  }
+
+  exportChanges(format: 'csv' | 'json'): void {
+    const exportConfig = this.resolvedConfig().export;
+    const fileName = exportConfig?.fileName ?? 'audit-changes';
+    let content: string;
+
+    if (format === 'json') {
+      content = JSON.stringify(this.filteredChanges(), null, 2);
+    } else {
+      const escapeCsv = (value: unknown): string => {
+        const text = value === null || value === undefined
+          ? ''
+          : String(value);
+        return `"${text.replaceAll('"', '""')}"`;
+      };
+
+      content = [
+        ['Field', 'Status', 'Previous Value', 'Updated Value'].map(escapeCsv).join(','),
+        ...this.filteredChanges().map(item => [
+          item.field,
+          item.status,
+          this.displayValue(item.oldValue, item.field),
+          this.displayValue(item.newValue, item.field)
+        ].map(escapeCsv).join(','))
+      ].join('\n');
+    }
+
+    const blob = new Blob([content], {
+      type: format === 'json' ? 'application/json' : 'text/csv;charset=utf-8'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${fileName}.${format}`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
 }

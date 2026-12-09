@@ -1,4 +1,3 @@
-
 <div
   class="acv-container"
   [ngStyle]="getThemeStyles()"
@@ -45,17 +44,62 @@
     </div>
   }
 
-  @if (changes().length === 0) {
+  @if (resolvedConfig().accessibility?.announceChanges) {
+    <span class="acv-sr-only" aria-live="polite">
+      {{ filteredChanges().length }} audit changes displayed
+    </span>
+  }
 
-    <div class="acv-empty">
-      No changes found.
+  @if (resolvedConfig().filtering?.enabled) {
+    <div class="acv-toolbar" aria-label="Audit change filters">
+      <label class="acv-search">
+        <span class="acv-sr-only">Search audit fields</span>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          [attr.placeholder]="resolvedConfig().filtering?.searchPlaceholder"
+          (input)="setSearch($event)">
+      </label>
+
+      @if (resolvedConfig().filtering?.showStatusFilters !== false) {
+        <div class="acv-status-filters" role="group" aria-label="Filter by change status">
+          @for (status of ['all', 'modified', 'added', 'removed', 'unchanged']; track status) {
+            <button
+              type="button"
+              class="acv-filter-button"
+              [class.active]="statusFilter() === status"
+              [attr.aria-pressed]="statusFilter() === status"
+              (click)="setStatus(status === 'all' ? 'all' : status)">
+              {{ status === 'all' ? 'All' : getStatusLabel(status) }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (resolvedConfig().export?.enabled) {
+        <div class="acv-export-actions" aria-label="Export audit changes">
+          @if (resolvedConfig().export?.formats?.includes('csv')) {
+            <button type="button" (click)="exportChanges('csv')">Export CSV</button>
+          }
+          @if (resolvedConfig().export?.formats?.includes('json')) {
+            <button type="button" (click)="exportChanges('json')">Export JSON</button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (filteredChanges().length === 0) {
+
+    <div class="acv-empty" role="status">
+      No matching changes found.
     </div>
 
   } @else {
 
     <div class="acv-table">
 
-      @for (item of changes(); track item.field) {
+      @for (item of filteredChanges(); track item.field) {
 
         <div class="acv-row">
 

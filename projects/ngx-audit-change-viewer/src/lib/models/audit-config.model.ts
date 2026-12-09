@@ -1,4 +1,3 @@
-
 export type MaskingStrategy =
   | 'full'
   | 'partial'
@@ -7,6 +6,55 @@ export type MaskingStrategy =
 export type AuditLayout =
   | 'side-by-side'
   | 'stacked';
+
+export type AuditComparisonMode =
+  | 'deep'
+  | 'shallow';
+
+export type AuditArrayMode =
+  | 'index'
+  | 'identity';
+
+export type AuditExportFormat =
+  | 'csv'
+  | 'json';
+
+export interface AuditArrayConfig {
+  mode?: AuditArrayMode;
+  identityField?: string;
+}
+
+export interface AuditComparisonConfig {
+  mode?: AuditComparisonMode;
+  arrays?: AuditArrayConfig;
+  ignoreCase?: boolean;
+  ignoreFields?: string[];
+}
+
+export interface AuditFilteringConfig {
+  enabled?: boolean;
+  searchPlaceholder?: string;
+  showStatusFilters?: boolean;
+  defaultStatus?: 'all' | 'added' | 'removed' | 'modified' | 'unchanged';
+}
+
+export interface AuditFormattingConfig {
+  dateFormat?: 'locale' | 'iso' | 'date-only';
+  locale?: string;
+  maxStringLength?: number;
+}
+
+export interface AuditAccessibilityConfig {
+  label?: string;
+  announceChanges?: boolean;
+  regionLabel?: string;
+}
+
+export interface AuditExportConfig {
+  enabled?: boolean;
+  formats?: AuditExportFormat[];
+  fileName?: string;
+}
 
 export interface AuditMaskingConfig {
   enabled?: boolean;
@@ -113,9 +161,29 @@ export interface AuditDisplayConfig {
   newValueTitle?: string;
 
   showFieldCount?: boolean;
+
+  highlightTextDifferences?: boolean;
+
+  expandableGroups?: boolean;
+
+  initialExpandedDepth?: number;
+
+  virtualScrollThreshold?: number;
+
+  dense?: boolean;
 }
 
 export interface AuditConfig {
+  comparison?: AuditComparisonConfig;
+
+  filtering?: AuditFilteringConfig;
+
+  formatting?: AuditFormattingConfig;
+
+  accessibility?: AuditAccessibilityConfig;
+
+  export?: AuditExportConfig;
+
   masking?: AuditMaskingConfig;
 
   fields?: AuditFieldsConfig;

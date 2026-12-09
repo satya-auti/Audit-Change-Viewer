@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AuditViewer } from './audit-viewer';
+import { AuditViewerComponent } from './audit-viewer';
 
-describe('AuditViewer', () => {
-  let component: AuditViewer;
-  let fixture: ComponentFixture<AuditViewer>;
+describe('AuditViewerComponent', () => {
+  let component: AuditViewerComponent;
+  let fixture: ComponentFixture<AuditViewerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AuditViewer],
+      imports: [AuditViewerComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AuditViewer);
+    fixture = TestBed.createComponent(AuditViewerComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
