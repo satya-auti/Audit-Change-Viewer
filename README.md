@@ -11,6 +11,10 @@
 
 The viewer supports nested objects, index- or identity-based array comparison, change filtering, field labels, configurable display and themes, masking, and CSV/JSON export.
 
+## Live demo
+
+[Open and edit the published-package demo in StackBlitz](https://stackblitz.com/edit/stackblitz-starters-bqjc44cx?file=package.json). Fork the project to make your own copy, then edit its Angular app data and configuration to try the component. The demo installs `ngx-audit-change-viewer` from npm and requires a compatible Angular 22.3.x environment.
+
 ## Demo application
 
 Use Node.js 22.22.3 or later in the Node 22 line, then install dependencies and start the demo:

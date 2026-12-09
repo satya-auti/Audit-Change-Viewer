@@ -2,6 +2,10 @@
 
 An Angular component for presenting field-level differences between two records. It supports nested objects, arrays, labels, status summaries, field search, masking, custom formatters, themes, and CSV/JSON export.
 
+## Live demo
+
+[Open and edit the published-package demo in StackBlitz](https://stackblitz.com/edit/stackblitz-starters-bqjc44cx?file=package.json). Fork the project to create your own editable copy. It installs this package from npm and requires a compatible Angular 22.3.x environment.
+
 > **Compatibility:** This release is built and tested with Angular 22.3.0. Its peer dependency range currently targets Angular 22.3 or later within major version 22. Compatibility with other Angular major versions has not yet been verified.
 
 ## Install
@@ -124,8 +128,6 @@ npm run build:demo
 ```
 
 ## Publish to npm
-
-The package name `ngx-audit-change-viewer` was not found on npm when this README was prepared. Confirm that it remains available before publishing; the npm registry is authoritative.
 
 1. Make sure the repository and release changes are committed, then run tests and build the library:
 
