@@ -2,9 +2,6 @@
  * Public API Surface of ngx-audit-change-viewer
  */
 
-export * from './lib/ngx-audit-change-viewer';
-
-
 export * from './lib/components/audit-viewer/audit-viewer';
 
 export * from './lib/models/audit-change.model';

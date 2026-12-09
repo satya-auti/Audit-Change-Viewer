@@ -1,6 +1,31 @@
 {
   "name": "ngx-audit-change-viewer",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "A configurable Angular component for comparing audit records and displaying field-level changes.",
+  "keywords": [
+    "angular",
+    "audit",
+    "change-viewer",
+    "diff",
+    "history",
+    "ngx",
+    "record-comparison"
+  ],
+  "homepage": "https://github.com/satya-auti/Audit-Change-Viewer/tree/main/projects/ngx-audit-change-viewer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/satya-auti/Audit-Change-Viewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/satya-auti/Audit-Change-Viewer/issues"
+  },
+  "license": "MIT",
+  "files": [
+    "fesm2022/",
+    "types/",
+    "README.md",
+    "LICENSE"
+  ],
   "peerDependencies": {
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0"

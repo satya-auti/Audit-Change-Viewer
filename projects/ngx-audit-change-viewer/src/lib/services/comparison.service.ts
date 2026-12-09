@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 
 import {
@@ -31,7 +30,8 @@ export class ComparisonService {
       previous,
       current,
       '',
-      changes
+      changes,
+      config
     );
 
     return this.applyConfiguration(changes, config);
@@ -41,7 +41,8 @@ export class ComparisonService {
     previous: unknown,
     current: unknown,
     prefix: string,
-    changes: AuditChange[]
+    changes: AuditChange[],
+    config?: AuditConfig
   ): void {
 
     const oldObject = isPlainObject(previous)
@@ -63,6 +64,10 @@ export class ComparisonService {
         ? `${prefix}.${key}`
         : key;
 
+      if (this.shouldIgnoreField(field, config)) {
+        continue;
+      }
+
       const oldExists =
         Object.prototype.hasOwnProperty.call(oldObject, key);
 
@@ -73,20 +78,30 @@ export class ComparisonService {
 
       const newValue = newObject[key];
 
-      // Both values are objects.
-      // Recursively compare nested properties.
+      if (
+        oldExists &&
+        newExists &&
+        Array.isArray(oldValue) &&
+        Array.isArray(newValue)
+      ) {
+        this.compareArrays(oldValue, newValue, field, changes, config);
+        continue;
+      }
+
       if (
         oldExists &&
         newExists &&
         isPlainObject(oldValue) &&
-        isPlainObject(newValue)
+        isPlainObject(newValue) &&
+        config?.comparison?.mode !== 'shallow'
       ) {
 
         this.compareObjects(
           oldValue,
           newValue,
           field,
-          changes
+          changes,
+          config
         );
 
         continue;
@@ -102,7 +117,7 @@ export class ComparisonService {
 
         status = 'removed';
 
-      } else if (!areEqual(oldValue, newValue)) {
+      } else if (!this.valuesAreEqual(oldValue, newValue, config)) {
 
         status = 'modified';
 
@@ -113,19 +128,178 @@ export class ComparisonService {
       }
 
       changes.push({
-
         field,
-
         label: field,
-
         oldValue: oldValue,
-
         newValue: newValue,
-
-        status
-
+        status,
+        valueType: this.getValueType(status === 'added' ? newValue : oldValue),
+        parentField: prefix || undefined
       });
     }
+  }
+
+  private compareArrays(
+    previous: unknown[],
+    current: unknown[],
+    field: string,
+    changes: AuditChange[],
+    config?: AuditConfig
+  ): void {
+
+    if (config?.comparison?.arrays?.mode === 'identity') {
+      this.compareArraysByIdentity(previous, current, field, changes, config);
+      return;
+    }
+
+    const length = Math.max(previous.length, current.length);
+
+    for (let index = 0; index < length; index++) {
+
+      const itemField = `${field}[${index}]`;
+      const oldExists = index < previous.length;
+      const newExists = index < current.length;
+
+      if (
+        oldExists &&
+        newExists &&
+        isPlainObject(previous[index]) &&
+        isPlainObject(current[index])
+      ) {
+        this.compareObjects(previous[index], current[index], itemField, changes, config);
+        continue;
+      }
+
+      if (
+        oldExists &&
+        newExists &&
+        Array.isArray(previous[index]) &&
+        Array.isArray(current[index])
+      ) {
+        this.compareArrays(previous[index] as unknown[], current[index] as unknown[], itemField, changes, config);
+        continue;
+      }
+
+      let status: AuditChange['status'];
+
+      if (!oldExists && newExists) status = 'added';
+      else if (oldExists && !newExists) status = 'removed';
+      else if (!this.valuesAreEqual(previous[index], current[index], config)) status = 'modified';
+      else status = 'unchanged';
+
+      changes.push({
+        field: itemField,
+        label: itemField,
+        oldValue: oldExists ? previous[index] : undefined,
+        newValue: newExists ? current[index] : undefined,
+        status,
+        valueType: this.getValueType(status === 'added' ? current[index] : previous[index]),
+        parentField: field,
+        arrayIndex: index
+      });
+    }
+  }
+
+  private compareArraysByIdentity(
+    previous: unknown[],
+    current: unknown[],
+    field: string,
+    changes: AuditChange[],
+    config?: AuditConfig
+  ): void {
+
+    const identityField = config?.comparison?.arrays?.identityField;
+
+    if (!identityField) {
+      this.compareArrays(previous, current, field, changes, {
+        ...config,
+        comparison: {
+          ...config?.comparison,
+          arrays: { mode: 'index' }
+        }
+      });
+      return;
+    }
+
+    const identity = (value: unknown): string | undefined =>
+      isPlainObject(value) ? String(value[identityField]) : undefined;
+
+    const oldByIdentity = new Map<string, unknown>();
+    const newByIdentity = new Map<string, unknown>();
+
+    previous.forEach(value => {
+      const key = identity(value);
+      if (key !== undefined) oldByIdentity.set(key, value);
+    });
+
+    current.forEach((value, index) => {
+      const key = identity(value);
+      if (key !== undefined) newByIdentity.set(key, value);
+    });
+
+    const keys = new Set([...oldByIdentity.keys(), ...newByIdentity.keys()]);
+
+    for (const key of keys) {
+      const oldValue = oldByIdentity.get(key);
+      const newValue = newByIdentity.get(key);
+      const itemField = `${field}.${identityField}:${key}`;
+      let status: AuditChange['status'];
+
+      if (oldValue === undefined) status = 'added';
+      else if (newValue === undefined) status = 'removed';
+      else if (!this.valuesAreEqual(oldValue, newValue, config)) status = 'modified';
+      else status = 'unchanged';
+
+      if (isPlainObject(oldValue) && isPlainObject(newValue)) {
+        this.compareObjects(oldValue, newValue, itemField, changes, config);
+        continue;
+      }
+
+      changes.push({
+        field: itemField,
+        label: itemField,
+        oldValue,
+        newValue,
+        status,
+        valueType: this.getValueType(status === 'added' ? newValue : oldValue),
+        parentField: field,
+        identity: key
+      });
+    }
+  }
+
+  private valuesAreEqual(
+    first: unknown,
+    second: unknown,
+    config?: AuditConfig
+  ): boolean {
+
+    if (config?.comparison?.ignoreCase &&
+      typeof first === 'string' && typeof second === 'string') {
+      return first.toLocaleLowerCase() === second.toLocaleLowerCase();
+    }
+
+    return areEqual(first, second);
+  }
+
+  private shouldIgnoreField(field: string, config?: AuditConfig): boolean {
+
+    return (config?.comparison?.ignoreFields ?? []).some(ignored =>
+      ignored === field || field.startsWith(`${ignored}.`) || field.startsWith(`${ignored}[`)
+    );
+  }
+
+  private getValueType(value: unknown): AuditChange['valueType'] {
+
+    if (value === null) return 'null';
+    if (value === undefined) return 'undefined';
+    if (Array.isArray(value)) return 'array';
+    if (value instanceof Date) return 'date';
+    if (typeof value === 'number') return 'number';
+    if (typeof value === 'boolean') return 'boolean';
+    if (typeof value === 'string') return 'string';
+    if (isPlainObject(value)) return 'object';
+    return 'other';
   }
 
   private applyConfiguration(
@@ -134,88 +308,50 @@ export class ComparisonService {
   ): AuditChange[] {
 
     const fields = config.fields;
-
     let result = changes;
 
     if (fields?.include?.length) {
-
       result = result.filter(item =>
-        fields.include!.some(field =>
-          this.matchesField(item.field, field)
-        )
+        fields.include!.some(field => this.matchesField(item.field, field))
       );
-
     }
 
     if (fields?.exclude?.length) {
-
       result = result.filter(item =>
-        !fields.exclude!.some(field =>
-          this.matchesField(item.field, field)
-        )
+        !fields.exclude!.some(field => this.matchesField(item.field, field))
       );
-
     }
 
     const display = config.display;
-
     result = result.filter(item => {
-
       switch (item.status) {
-
-        case 'added':
-          return display?.showAdded !== false;
-
-        case 'removed':
-          return display?.showRemoved !== false;
-
-        case 'modified':
-          return display?.showModified !== false;
-
-        case 'unchanged':
-          return display?.showUnchanged === true;
-
-        default:
-          return true;
+        case 'added': return display?.showAdded !== false;
+        case 'removed': return display?.showRemoved !== false;
+        case 'modified': return display?.showModified !== false;
+        case 'unchanged': return display?.showUnchanged === true;
+        default: return true;
       }
     });
 
     const order = fields?.order ?? [];
-
     if (order.length) {
-
-      const orderMap = new Map(
-        order.map((field, index) => [field, index])
-      );
-
+      const orderMap = new Map(order.map((field, index) => [field, index]));
       result = [...result].sort((a, b) => {
-
         const indexA = orderMap.get(a.field) ?? Number.MAX_SAFE_INTEGER;
-
         const indexB = orderMap.get(b.field) ?? Number.MAX_SAFE_INTEGER;
-
         return indexA - indexB;
-
       });
     }
 
     return result.map(item => ({
-
       ...item,
-
       label: fields?.labels?.[item.field] ?? item.field
-
     }));
   }
 
-  private matchesField(
-    actualField: string,
-    configuredField: string
-  ): boolean {
-
-    return (
-      actualField === configuredField ||
-      actualField.startsWith(`${configuredField}.`)
-    );
+  private matchesField(actualField: string, configuredField: string): boolean {
+    return actualField === configuredField ||
+      actualField.startsWith(`${configuredField}.`) ||
+      actualField.startsWith(`${configuredField}[`);
   }
 }

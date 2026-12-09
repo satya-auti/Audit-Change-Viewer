@@ -1,4 +1,3 @@
-
 import { AuditConfig } from './audit-config.model';
 
 export const DEFAULT_SENSITIVE_FIELDS: string[] = [
@@ -20,6 +19,39 @@ export const DEFAULT_SENSITIVE_FIELDS: string[] = [
 ];
 
 export const DEFAULT_AUDIT_CONFIG: AuditConfig = {
+
+  comparison: {
+    mode: 'deep',
+    arrays: {
+      mode: 'index'
+    },
+    ignoreCase: false,
+    ignoreFields: []
+  },
+
+  filtering: {
+    enabled: false,
+    searchPlaceholder: 'Search fields...',
+    showStatusFilters: true,
+    defaultStatus: 'all'
+  },
+
+  formatting: {
+    dateFormat: 'locale',
+    maxStringLength: 0
+  },
+
+  accessibility: {
+    label: 'Audit change viewer',
+    regionLabel: 'Audit changes',
+    announceChanges: true
+  },
+
+  export: {
+    enabled: false,
+    formats: ['csv', 'json'],
+    fileName: 'audit-changes'
+  },
 
   masking: {
     enabled: true,

@@ -3,9 +3,12 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
+    "prestart": "npm run build:library",
+    "start": "ng serve audit-viewer-demo-app",
+    "build": "npm run build:library && npm run build:demo",
+    "build:library": "ng build ngx-audit-change-viewer",
+    "build:demo": "ng build audit-viewer-demo-app",
+    "watch": "ng build ngx-audit-change-viewer --watch --configuration development",
     "test": "ng test"
   },
   "private": true,

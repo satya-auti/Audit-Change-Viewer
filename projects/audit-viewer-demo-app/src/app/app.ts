@@ -90,6 +90,18 @@ export class App {
 
   customerConfig: AuditConfig = {
 
+    filtering: {
+      enabled: true,
+      showStatusFilters: true,
+      searchPlaceholder: 'Search customer fields...'
+    },
+
+    export: {
+      enabled: true,
+      formats: ['csv', 'json'],
+      fileName: 'customer-audit-changes'
+    },
+
     masking: {
 
       enabled: true,

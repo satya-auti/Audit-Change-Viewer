@@ -1,4 +1,3 @@
-
 :host {
   display: block;
   width: 100%;
@@ -180,6 +179,67 @@
 
 .acv-dark {
   color-scheme: dark;
+}
+
+.acv-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.acv-search {
+  flex: 1 1 220px;
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--acv-border);
+    border-radius: var(--acv-radius);
+    padding: 9px 11px;
+    color: var(--acv-text);
+    background: var(--acv-card-background);
+  }
+}
+
+.acv-status-filters,
+.acv-export-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.acv-filter-button,
+.acv-export-actions button {
+  border: 1px solid var(--acv-border);
+  border-radius: var(--acv-radius);
+  padding: 7px 10px;
+  color: var(--acv-text);
+  background: var(--acv-card-background);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--acv-primary) 35%, transparent);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    border-color: var(--acv-primary);
+    color: var(--acv-primary);
+  }
+}
+
+.acv-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (max-width: 768px) {
