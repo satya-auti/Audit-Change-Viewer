@@ -24,9 +24,11 @@ npm start
 
 ```bash
 npm test -- --watch=false
-npm run build -- ngx-audit-change-viewer
-npm run build -- audit-viewer-demo-app
+npm run build:library
+npm run build:demo
 ```
+
+`npm start` automatically builds the library before starting the demo. `npm run build` builds both projects in dependency order.
 
 ## Publish
 

@@ -119,8 +119,8 @@ From the repository root:
 ```bash
 npm install
 npm test -- --watch=false
-npm run build -- ngx-audit-change-viewer
-npm run build -- audit-viewer-demo-app
+npm run build:library
+npm run build:demo
 ```
 
 ## Publish to npm
@@ -131,7 +131,7 @@ The package name `ngx-audit-change-viewer` was not found on npm when this README
 
    ```bash
    npm test -- --watch=false
-   npm run build -- ngx-audit-change-viewer
+  npm run build:library
    ```
 
 2. Review the built package in `dist/ngx-audit-change-viewer`, especially its generated `package.json`, README, and license file. The build output must have a real release version, not a watch-build version.
