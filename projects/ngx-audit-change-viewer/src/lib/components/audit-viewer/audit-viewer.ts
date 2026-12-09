@@ -205,7 +205,16 @@ export class AuditViewerComponent {
     let content: string;
 
     if (format === 'json') {
-      content = JSON.stringify(this.filteredChanges(), null, 2);
+      const exportRows = this.filteredChanges().map(item => ({
+        field: item.field,
+        label: item.label,
+        status: item.status,
+        valueType: item.valueType,
+        oldValue: this.displayValue(item.oldValue, item.field),
+        newValue: this.displayValue(item.newValue, item.field)
+      }));
+
+      content = JSON.stringify(exportRows, null, 2);
     } else {
       const escapeCsv = (value: unknown): string => {
         const text = value === null || value === undefined
