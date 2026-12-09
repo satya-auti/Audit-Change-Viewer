@@ -1,6 +1,6 @@
 {
   "name": "ngx-audit-change-viewer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A configurable Angular component for comparing audit records and displaying field-level changes.",
   "keywords": [
     "angular",
